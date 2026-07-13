@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Tokens de theme — pilotes par variables CSS (clair / sombre)
+   ============================================================ */
+:root,
+.dark {
+  --canvas: #0a0b0f;
+  --surface: #14151d;
+  --surface-2: #1d1f28;
+  --line: #282a34;
+  --content: #eef0f5;
+  --muted: #9fa0ad;
+  --faint: #6c6d7c;
+
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-stat: 0 18px 44px rgba(0, 0, 0, 0.5);
+  --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+body {
+  font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--canvas);
+  color: var(--content);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+/* ============================================================
+   Composants reutilisables
+   ============================================================ */
+@layer components {
+  /* Carte de surface (s'adapte clair/sombre) */
+  .card {
+    @apply rounded-4xl border border-line bg-surface;
+    box-shadow: var(--shadow-stat);
+  }
+  .card-flat {
+    @apply rounded-4xl border border-line bg-surface;
+    box-shadow: var(--shadow-soft);
+  }
+  /* Etiquette de section (kicker) */
+  .kicker {
+    @apply text-2xs font-semibold uppercase tracking-[0.16em] text-faint;
+  }
+  /* Puce d'icone arrondie */
+  .icon-chip {
+    @apply grid place-items-center rounded-2xl;
+  }
+}
+
+/* ============================================================
+   Barre de defilement discrete
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 8px;
+  border: 2px solid var(--canvas);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--faint);
+}
+
+/* Squelette de chargement */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: skeleton-shimmer 1.4s infinite;
+}
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

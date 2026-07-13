@@ -1,0 +1,248 @@
+{
+  "info": {
+    "name": "EPCCI - Evaluation des enseignants",
+    "description": "Collection complete de l'API REST du projet d'evaluation des enseignants de l'EPCCI.\n\nAvant de commencer : lancer 'Auth > Login' pour remplir automatiquement la variable accessToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "enseignantId", "value": "" },
+    { "key": "matiereId", "value": "" },
+    { "key": "classeId", "value": "" },
+    { "key": "critereId", "value": "" },
+    { "key": "campagneId", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  pm.test('Login OK', () => pm.expect(res.success).to.be.true);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@epcci.ci\",\n  \"password\": \"Admin@2026\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"ancienMotDePasse\": \"Admin@2026\",\n  \"nouveauMotDePasse\": \"Admin@2027\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/change-password", "host": ["{{baseUrl}}"], "path": ["auth", "change-password"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enseignants",
+      "item": [
+        {
+          "name": "Liste",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/enseignants?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["enseignants"],
+              "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "search", "value": "", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Creer",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "const r = pm.response.json(); if (r.success) pm.collectionVariables.set('enseignantId', r.data._id);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Kouassi\",\n  \"prenoms\": \"Jean-Marc\",\n  \"email\": \"test.enseignant@epcci.ci\",\n  \"telephone\": \"0707010101\",\n  \"specialite\": \"Developpement Web\"\n}" },
+            "url": { "raw": "{{baseUrl}}/enseignants", "host": ["{{baseUrl}}"], "path": ["enseignants"] }
+          }
+        },
+        {
+          "name": "Detail",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/enseignants/{{enseignantId}}", "host": ["{{baseUrl}}"], "path": ["enseignants", "{{enseignantId}}"] } }
+        },
+        {
+          "name": "Modifier",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"specialite\": \"Architecture logicielle\"\n}" },
+            "url": { "raw": "{{baseUrl}}/enseignants/{{enseignantId}}", "host": ["{{baseUrl}}"], "path": ["enseignants", "{{enseignantId}}"] }
+          }
+        },
+        {
+          "name": "Supprimer",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/enseignants/{{enseignantId}}", "host": ["{{baseUrl}}"], "path": ["enseignants", "{{enseignantId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Matieres",
+      "item": [
+        { "name": "Liste", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/matieres", "host": ["{{baseUrl}}"], "path": ["matieres"] } } },
+        {
+          "name": "Creer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); if (r.success) pm.collectionVariables.set('matiereId', r.data._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"TEST101\",\n  \"libelle\": \"Matiere de test\",\n  \"volumeHoraire\": 40\n}" },
+            "url": { "raw": "{{baseUrl}}/matieres", "host": ["{{baseUrl}}"], "path": ["matieres"] }
+          }
+        },
+        { "name": "Modifier", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"volumeHoraire\": 50\n}" }, "url": { "raw": "{{baseUrl}}/matieres/{{matiereId}}", "host": ["{{baseUrl}}"], "path": ["matieres", "{{matiereId}}"] } } },
+        { "name": "Supprimer", "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/matieres/{{matiereId}}", "host": ["{{baseUrl}}"], "path": ["matieres", "{{matiereId}}"] } } }
+      ]
+    },
+    {
+      "name": "Classes",
+      "item": [
+        { "name": "Liste", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/classes", "host": ["{{baseUrl}}"], "path": ["classes"] } } },
+        {
+          "name": "Creer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); if (r.success) pm.collectionVariables.set('classeId', r.data._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"filiere\": \"Genie Logiciel\",\n  \"niveau\": \"Master 2\",\n  \"effectif\": 25\n}" },
+            "url": { "raw": "{{baseUrl}}/classes", "host": ["{{baseUrl}}"], "path": ["classes"] }
+          }
+        },
+        { "name": "Modifier", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"effectif\": 30\n}" }, "url": { "raw": "{{baseUrl}}/classes/{{classeId}}", "host": ["{{baseUrl}}"], "path": ["classes", "{{classeId}}"] } } },
+        { "name": "Supprimer", "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/classes/{{classeId}}", "host": ["{{baseUrl}}"], "path": ["classes", "{{classeId}}"] } } }
+      ]
+    },
+    {
+      "name": "Criteres",
+      "item": [
+        { "name": "Liste", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/criteres", "host": ["{{baseUrl}}"], "path": ["criteres"] } } },
+        {
+          "name": "Creer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); if (r.success) pm.collectionVariables.set('critereId', r.data._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"libelle\": \"L'enseignant maitrise son sujet\",\n  \"categorie\": \"Pedagogie\",\n  \"poids\": 1,\n  \"ordre\": 1\n}" },
+            "url": { "raw": "{{baseUrl}}/criteres", "host": ["{{baseUrl}}"], "path": ["criteres"] }
+          }
+        },
+        { "name": "Modifier", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"poids\": 2\n}" }, "url": { "raw": "{{baseUrl}}/criteres/{{critereId}}", "host": ["{{baseUrl}}"], "path": ["criteres", "{{critereId}}"] } } },
+        { "name": "Supprimer", "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/criteres/{{critereId}}", "host": ["{{baseUrl}}"], "path": ["criteres", "{{critereId}}"] } } }
+      ]
+    },
+    {
+      "name": "Campagnes",
+      "item": [
+        { "name": "Liste", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/campagnes", "host": ["{{baseUrl}}"], "path": ["campagnes"] } } },
+        {
+          "name": "Creer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); if (r.success) pm.collectionVariables.set('campagneId', r.data._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Campagne de test\",\n  \"enseignant\": \"{{enseignantId}}\",\n  \"matiere\": \"{{matiereId}}\",\n  \"classe\": \"{{classeId}}\",\n  \"criteres\": [\"{{critereId}}\"],\n  \"dateEvaluation\": \"2026-06-15\"\n}" },
+            "url": { "raw": "{{baseUrl}}/campagnes", "host": ["{{baseUrl}}"], "path": ["campagnes"] }
+          }
+        },
+        {
+          "name": "Activer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); if (r.success && r.data.campagne.token) pm.collectionVariables.set('token', r.data.campagne.token);"] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/campagnes/{{campagneId}}/activer", "host": ["{{baseUrl}}"], "path": ["campagnes", "{{campagneId}}", "activer"] }
+          }
+        },
+        { "name": "Cloturer", "request": { "method": "PATCH", "url": { "raw": "{{baseUrl}}/campagnes/{{campagneId}}/cloturer", "host": ["{{baseUrl}}"], "path": ["campagnes", "{{campagneId}}", "cloturer"] } } },
+        { "name": "Detail", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/campagnes/{{campagneId}}", "host": ["{{baseUrl}}"], "path": ["campagnes", "{{campagneId}}"] } } }
+      ]
+    },
+    {
+      "name": "Public (Etudiant)",
+      "item": [
+        {
+          "name": "Obtenir le formulaire",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{baseUrl}}/public/evaluation/{{token}}", "host": ["{{baseUrl}}"], "path": ["public", "evaluation", "{{token}}"] } }
+        },
+        {
+          "name": "Soumettre une evaluation",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": [\n    { \"critere\": \"{{critereId}}\", \"valeur\": 4 }\n  ],\n  \"commentaire\": \"Tres bon enseignant.\"\n}" },
+            "url": { "raw": "{{baseUrl}}/public/evaluation/{{token}}", "host": ["{{baseUrl}}"], "path": ["public", "evaluation", "{{token}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistiques",
+      "item": [
+        { "name": "Dashboard", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/dashboard", "host": ["{{baseUrl}}"], "path": ["stats", "dashboard"] } } },
+        { "name": "Par enseignant", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/enseignants", "host": ["{{baseUrl}}"], "path": ["stats", "enseignants"] } } },
+        { "name": "Detail enseignant", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/enseignants/{{enseignantId}}", "host": ["{{baseUrl}}"], "path": ["stats", "enseignants", "{{enseignantId}}"] } } },
+        { "name": "Classement", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/classement?limit=5", "host": ["{{baseUrl}}"], "path": ["stats", "classement"], "query": [{ "key": "limit", "value": "5" }] } } },
+        { "name": "Par matiere", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/par-matiere", "host": ["{{baseUrl}}"], "path": ["stats", "par-matiere"] } } },
+        { "name": "Par classe", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/par-classe", "host": ["{{baseUrl}}"], "path": ["stats", "par-classe"] } } },
+        { "name": "Resultats campagne", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/stats/campagne/{{campagneId}}", "host": ["{{baseUrl}}"], "path": ["stats", "campagne", "{{campagneId}}"] } } }
+      ]
+    }
+  ]
+}

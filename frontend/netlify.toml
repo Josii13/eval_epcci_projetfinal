@@ -1,0 +1,16 @@
+# Déploiement du frontend (React + Vite) sur Netlify.
+# Dans Netlify : "Base directory" = frontend  (ce fichier est alors à la racine du build).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# SPA : toutes les routes (/admin, /evaluation/:token, ...) doivent renvoyer index.html,
+# sinon un rafraîchissement de page donne une 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Rappel : définir la variable d'environnement au build dans Netlify
+#   VITE_API_URL = https://<votre-backend>.onrender.com/api/v1
