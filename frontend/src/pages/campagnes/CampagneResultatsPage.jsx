@@ -42,6 +42,17 @@ function Gauge({ percent, color }) {
   );
 }
 
+/* Tronque les longs libelles de critere sur l'axe (texte complet au survol) */
+const tronquer = (s, n = 38) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s);
+function CritereTick({ x, y, payload, fill }) {
+  return (
+    <text x={x} y={y} dy={4} textAnchor="end" fontSize={11} fill={fill}>
+      <title>{payload?.value}</title>
+      {tronquer(payload?.value)}
+    </text>
+  );
+}
+
 const InfoRow = ({ icon, label, children }) => (
   <div className="flex items-center gap-3">
     <span className="icon-chip h-9 w-9 shrink-0 bg-surface-2 text-muted">{icon}</span>
@@ -168,13 +179,16 @@ export default function CampagneResultatsPage() {
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-5">
         <Panel title="Moyenne par critère" icon={<BarChartOutlined />} className="lg:col-span-3">
           {critereData.length === 0 ? <Empty description="Aucune donnée" /> : (
-            <ResponsiveContainer width="100%" height={320}>
-              <BarChart layout="vertical" data={critereData} margin={{ left: 10, right: 24 }}>
+            <ResponsiveContainer width="100%" height={Math.max(300, critereData.length * 40)}>
+              <BarChart layout="vertical" data={critereData} margin={{ top: 4, bottom: 4, left: 4, right: 28 }} barCategoryGap="28%">
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={gridColor} />
                 <XAxis type="number" domain={[0, 4]} tick={{ fontSize: 12, fill: axisColor }} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="nom" width={160} tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: dark ? 'rgba(255,255,255,0.04)' : '#faf6f7' }} contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', background: dark ? '#1e2029' : '#fff', color: dark ? '#ececf1' : '#1c1c20' }} />
-                <Bar dataKey="moyenne" radius={[0, 8, 8, 0]} maxBarSize={26}>
+                <YAxis
+                  type="category" dataKey="nom" width={260} interval={0}
+                  tick={<CritereTick fill={axisColor} />} axisLine={false} tickLine={false}
+                />
+                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', background: dark ? '#1e2029' : '#fff', color: dark ? '#ececf1' : '#1c1c20' }} />
+                <Bar dataKey="moyenne" radius={[0, 8, 8, 0]} maxBarSize={22}>
                   {critereData.map((d) => <Cell key={d.nom} fill={moyenneColor(d.moyenne)} />)}
                 </Bar>
               </BarChart>

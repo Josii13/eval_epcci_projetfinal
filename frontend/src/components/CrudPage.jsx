@@ -66,8 +66,8 @@ export default function CrudPage({
 
   const handleDelete = async (record) => {
     try {
-      await api.remove(record._id);
-      message.success('Supprimé avec succès');
+      const res = await api.remove(record._id);
+      message.success(res?.message || 'Supprimé avec succès');
       fetchData(pagination.current, pagination.pageSize, search);
       onChanged?.();
     } catch (err) {

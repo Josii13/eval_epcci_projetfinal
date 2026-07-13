@@ -10,7 +10,10 @@ import { logAction } from '../services/audit.service.js';
  *   - searchFields : champs pour la recherche texte (?search=)
  *   - filterFields : champs filtrables via query (?champ=valeur)
  *   - populate     : chaine populate optionnelle
- *   - softDelete   : true => delete met actif=false
+ *   - softDelete   : true => delete met actif=false (si l'element est reference)
+ *   - references   : [{ model, field }] collections referencant cet element.
+ *                    Suppression intelligente : effacement physique si aucun lien,
+ *                    sinon archivage (actif=false) pour preserver l'historique.
  */
 export const createCrudController = (Model, options = {}) => {
   const {
@@ -19,6 +22,7 @@ export const createCrudController = (Model, options = {}) => {
     filterFields = [],
     populate = null,
     softDelete = true,
+    references = [],
   } = options;
 
   const list = asyncHandler(async (req, res) => {
@@ -89,17 +93,35 @@ export const createCrudController = (Model, options = {}) => {
   });
 
   const remove = asyncHandler(async (req, res) => {
-    let item;
-    if (softDelete) {
-      item = await Model.findByIdAndUpdate(req.params.id, { actif: false }, { new: true });
-    } else {
-      item = await Model.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+
+    // Compte les elements qui referencent cet enregistrement
+    let usage = 0;
+    if (softDelete && references.length) {
+      const counts = await Promise.all(
+        references.map((r) => r.model.countDocuments({ [r.field]: id }))
+      );
+      usage = counts.reduce((a, b) => a + b, 0);
     }
+
+    // Archivage si reference (preserve l'historique), sinon suppression physique
+    const archive = softDelete && usage > 0;
+    const item = archive
+      ? await Model.findByIdAndUpdate(id, { actif: false }, { new: true })
+      : await Model.findByIdAndDelete(id);
+
     if (!item) throw new AppError(`${entite} introuvable`, 404);
+
     await logAction({
-      user: req.user, action: 'DELETE', entite, entiteId: req.params.id, ip: req.ip,
+      user: req.user, action: archive ? 'ARCHIVE' : 'DELETE', entite, entiteId: id, ip: req.ip,
     });
-    return sendSuccess(res, { message: `${entite} supprime` });
+
+    return sendSuccess(res, {
+      message: archive
+        ? `${entite} archive (des donnees y sont liees)`
+        : `${entite} supprime`,
+      data: { archive, usage },
+    });
   });
 
   return { list, getOne, create, update, remove };
