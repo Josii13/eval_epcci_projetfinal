@@ -177,7 +177,7 @@ export default function AdminLayout() {
       {/* Contenu */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         {/* Navbar */}
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 py-3 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             {!screens.lg && (
               <Button
@@ -194,30 +194,31 @@ export default function AdminLayout() {
             </div>
           </div>
 
-          {/* Cluster flottant */}
-          <div className="flex items-center gap-1.5 rounded-full border border-line bg-surface/80 p-1.5 pl-2 shadow-pill backdrop-blur-xl">
+          {/* Cluster d'actions */}
+          <div className="flex items-center gap-1">
             {/* Selecteur d'annee academique — pilote toute l'application */}
             <Tooltip title="Année académique">
-              <Select
-                value={anneeId || undefined}
-                onChange={setAnnee}
-                variant="borderless"
-                suffixIcon={<CalendarOutlined className="text-brand-400" />}
-                popupMatchSelectWidth={false}
-                placeholder="Année"
-                className="min-w-[128px] font-semibold"
-                options={annees.map((a) => ({
-                  value: a._id,
-                  label: (
-                    <span className="flex items-center gap-2">
-                      {a.libelle}
-                      {a.active && <span className="rounded-full bg-ci-green/20 px-1.5 text-[10px] font-bold text-ci-green">active</span>}
-                    </span>
-                  ),
-                }))}
-              />
+              <div className="flex items-center rounded-full bg-surface-2 pr-1">
+                <Select
+                  value={anneeId || undefined}
+                  onChange={setAnnee}
+                  variant="borderless"
+                  suffixIcon={<CalendarOutlined className="text-brand-400" />}
+                  popupMatchSelectWidth={false}
+                  placeholder="Année"
+                  className="min-w-[130px] font-semibold"
+                  options={annees.map((a) => ({
+                    value: a._id,
+                    label: (
+                      <span className="flex items-center gap-2">
+                        {a.libelle}
+                        {a.active && <span className="rounded-full bg-ci-green/20 px-1.5 text-[10px] font-bold text-ci-green">active</span>}
+                      </span>
+                    ),
+                  }))}
+                />
+              </div>
             </Tooltip>
-            <span className="hidden h-6 w-px bg-line sm:block" />
             <Badge dot color="#8a1c30" offset={[-4, 4]}>
               <Button type="text" shape="circle" icon={<BellOutlined />} className="!text-muted hover:!bg-surface-2" />
             </Badge>
