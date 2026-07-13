@@ -14,6 +14,8 @@ import CampagnesPage from './pages/campagnes/CampagnesPage.jsx';
 import CampagneResultatsPage from './pages/campagnes/CampagneResultatsPage.jsx';
 import AnalyticsPage from './pages/analytics/AnalyticsPage.jsx';
 import ManuelPage from './pages/manuel/ManuelPage.jsx';
+import UtilisateursPage from './pages/utilisateurs/UtilisateursPage.jsx';
+import ProfilPage from './pages/profil/ProfilPage.jsx';
 import EvaluationPage from './pages/public/EvaluationPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import { ROLES } from './utils/roles.js';
@@ -45,6 +47,8 @@ export default function App() {
         <Route path="campagnes" element={<CampagnesPage />} />
         <Route path="campagnes/:id/resultats" element={<CampagneResultatsPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
+        <Route path="utilisateurs" element={<ProtectedRoute roles={[ROLES.ADMIN]}><UtilisateursPage /></ProtectedRoute>} />
+        <Route path="profil" element={<ProfilPage />} />
         <Route path="manuel" element={<ManuelPage />} />
       </Route>
 

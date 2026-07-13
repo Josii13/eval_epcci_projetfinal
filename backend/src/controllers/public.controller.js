@@ -35,6 +35,7 @@ export const getFormulaire = asyncHandler(async (req, res) => {
       classe: campagne.classe,
       dateEvaluation: campagne.dateEvaluation,
       criteres: campagne.criteres,
+      accesParCode: !!campagne.accesParCode,
     },
   });
 });
@@ -44,13 +45,32 @@ export const getFormulaire = asyncHandler(async (req, res) => {
  * Enregistre une reponse etudiant (anti double-vote par fingerprint).
  */
 export const soumettre = asyncHandler(async (req, res) => {
-  const campagne = await Campagne.findOne({ token: req.params.token }).populate('criteres', 'poids');
+  const campagne = await Campagne.findOne({ token: req.params.token })
+    .select('+codes')
+    .populate('criteres', 'poids');
   if (!campagne) throw new AppError('Lien invalide', 404);
   if (campagne.statut !== 'ACTIVE') throw new AppError("Evaluation fermee", 403);
 
-  const { notes, commentaire } = req.body;
+  const { notes, commentaire, code } = req.body;
   if (!Array.isArray(notes) || notes.length === 0) {
     throw new AppError('Aucune note fournie', 400);
+  }
+
+  // Acces par code : reservation atomique d'un code non utilise
+  let codeReserve = null;
+  if (campagne.accesParCode) {
+    if (!code || typeof code !== 'string') {
+      throw new AppError("Un code d'accès est requis pour cette évaluation", 400);
+    }
+    const saisi = code.trim().toUpperCase();
+    const claim = await Campagne.updateOne(
+      { _id: campagne._id, codes: { $elemMatch: { code: saisi, used: false } } },
+      { $set: { 'codes.$.used': true, 'codes.$.usedAt': new Date() } }
+    );
+    if (claim.modifiedCount === 0) {
+      throw new AppError("Code d'accès invalide ou déjà utilisé", 409);
+    }
+    codeReserve = saisi;
   }
 
   // Verifie que tous les criteres de la campagne sont notes
@@ -68,10 +88,14 @@ export const soumettre = asyncHandler(async (req, res) => {
     }
   }
 
-  const fingerprint = buildFingerprint(req);
-
-  const dejaVote = await Reponse.findOne({ campagne: campagne._id, fingerprint });
-  if (dejaVote) throw new AppError('Vous avez deja soumis cette evaluation', 409);
+  // En mode "ouvert" (sans code) : anti-double-vote best-effort par empreinte (IP + UA).
+  // En mode "code" : le code individuel garantit l'unicite, on n'utilise pas l'empreinte
+  // (elle bloquerait a tort des etudiants au meme navigateur/reseau).
+  const fingerprint = campagne.accesParCode ? undefined : buildFingerprint(req);
+  if (fingerprint) {
+    const dejaVote = await Reponse.findOne({ campagne: campagne._id, fingerprint });
+    if (dejaVote) throw new AppError('Vous avez deja soumis cette evaluation', 409);
+  }
 
   // Poids par critere pour la moyenne ponderee
   const poidsParCritere = {};
@@ -88,6 +112,13 @@ export const soumettre = asyncHandler(async (req, res) => {
   try {
     await reponse.save();
   } catch (err) {
+    // Libere le code reserve si l'enregistrement echoue (evite un code "perdu")
+    if (codeReserve) {
+      await Campagne.updateOne(
+        { _id: campagne._id, 'codes.code': codeReserve },
+        { $set: { 'codes.$.used': false, 'codes.$.usedAt': null } }
+      );
+    }
     if (err.code === 11000) throw new AppError('Vous avez deja soumis cette evaluation', 409);
     throw err;
   }

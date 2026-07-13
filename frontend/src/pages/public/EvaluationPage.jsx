@@ -66,6 +66,7 @@ function EvaluationInner() {
   const [form, setForm] = useState(null);
   const [notes, setNotes] = useState({});
   const [commentaire, setCommentaire] = useState('');
+  const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [step, setStep] = useState(0);
@@ -133,11 +134,16 @@ function EvaluationInner() {
       message.warning('Certains critères ne sont pas notés');
       return;
     }
+    if (form?.accesParCode && !code.trim()) {
+      message.warning("Veuillez saisir votre code d'accès");
+      return;
+    }
     setSubmitting(true);
     try {
       await publicApi.soumettre(token, {
         notes: Object.entries(notes).map(([critere, valeur]) => ({ critere, valeur })),
         commentaire,
+        code: form?.accesParCode ? code.trim().toUpperCase() : undefined,
       });
       setDone(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -339,6 +345,26 @@ function EvaluationInner() {
                   <p className="text-xs text-ink-400">Dernière étape — vérifiez votre évaluation</p>
                 </div>
               </div>
+
+              {/* Code d'acces individuel */}
+              {form?.accesParCode && (
+                <div className="mb-4 rounded-[1.25rem] border-2 border-brand-200 bg-white p-5 shadow-soft">
+                  <label className="mb-1 block font-semibold text-ink-800">
+                    Code d'accès <span className="text-red-500">*</span>
+                  </label>
+                  <p className="mb-2 text-xs text-ink-400">
+                    Saisissez le code personnel qui vous a été remis en classe (obligatoire).
+                  </p>
+                  <Input
+                    size="large"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    placeholder="Ex. A7K9QP"
+                    maxLength={12}
+                    className="!text-center !text-lg !font-bold !tracking-[0.3em]"
+                  />
+                </div>
+              )}
 
               {/* Score global */}
               <div className="mb-4 flex items-center gap-5 rounded-[1.25rem] bg-white p-5 shadow-soft">

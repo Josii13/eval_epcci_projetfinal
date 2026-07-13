@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Drawer, Spin, Empty, Tag, Progress, App } from 'antd';
+import { Drawer, Spin, Empty, Tag, Progress, App, Button } from 'antd';
 import {
-  RiseOutlined, FallOutlined, MinusOutlined, BulbOutlined, AimOutlined, LineChartOutlined,
+  RiseOutlined, FallOutlined, MinusOutlined, BulbOutlined, AimOutlined, LineChartOutlined, FilePdfOutlined,
 } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine,
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
 } from 'recharts';
 import { analyticsApi } from '../../api/resources.js';
 import { moyenneColor, risqueColor, DECISIONS } from '../../utils/constants.js';
+import { exportFicheEnseignantPDF } from '../../utils/export.js';
 
 const tooltipStyle = {
   borderRadius: 12, border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
@@ -72,6 +74,11 @@ export default function EnseignantDetailDrawer({ open, enseignantId, onClose }) 
       width={640}
       title={data ? `${data.enseignant.nom} ${data.enseignant.prenoms}` : 'Fiche enseignant'}
       styles={{ body: { padding: 20 } }}
+      extra={data && (
+        <Button size="small" icon={<FilePdfOutlined />} onClick={() => exportFicheEnseignantPDF(data, dayjs().format('DD/MM/YYYY HH:mm'))} className="!rounded-full">
+          PDF
+        </Button>
+      )}
     >
       {loading ? (
         <div className="grid min-h-[300px] place-items-center"><Spin size="large" /></div>

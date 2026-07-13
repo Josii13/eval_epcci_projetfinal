@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Table, Button, Space, Tag, Modal, Form, Select, DatePicker,
-  App, Popconfirm, Input, Tooltip, Progress, Collapse, Empty, Spin,
+  App, Popconfirm, Input, Tooltip, Progress, Collapse, Empty, Spin, Switch,
 } from 'antd';
 import {
   PlusOutlined, PlayCircleOutlined, StopOutlined, BarChartOutlined,
@@ -71,6 +71,7 @@ export default function CampagnesPage() {
     form.setFieldsValue({
       criteres: refs.criteres.map((c) => c._id),
       anneeAcademique: anneeId || annees.find((a) => a.active)?._id,
+      accesParCode: false,
     });
     setModalOpen(true);
   };
@@ -85,6 +86,7 @@ export default function CampagnesPage() {
       anneeAcademique: record.anneeAcademique?._id,
       criteres: record.criteres?.map((c) => c._id),
       dateEvaluation: record.dateEvaluation ? dayjs(record.dateEvaluation) : null,
+      accesParCode: record.accesParCode,
     });
     setModalOpen(true);
   };
@@ -329,6 +331,15 @@ export default function CampagnesPage() {
               placeholder="Criteres"
               options={refs.criteres.map((c) => ({ value: c._id, label: c.libelle }))}
             />
+          </Form.Item>
+          <Form.Item
+            name="accesParCode"
+            label="Accès par code individuel"
+            valuePropName="checked"
+            tooltip="Génère un code unique par étudiant (1 code = 1 vote). Les codes seront disponibles après l'activation. Recommandé pour des résultats fiables."
+            extra="Recommandé : empêche les votes multiples. Sinon, l'anti-double-vote reste basé sur l'appareil."
+          >
+            <Switch />
           </Form.Item>
         </Form>
       </Modal>

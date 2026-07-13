@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Spin, App, Empty, Button } from 'antd';
+import { Spin, App, Empty, Button, Space } from 'antd';
 import {
   TeamOutlined, ProfileOutlined, BookOutlined, FileDoneOutlined,
-  TrophyOutlined, FallOutlined, FileExcelOutlined, BarChartOutlined, PieChartOutlined,
+  TrophyOutlined, FallOutlined, FileExcelOutlined, BarChartOutlined, PieChartOutlined, FilePdfOutlined,
 } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell,
   PieChart, Pie,
 } from 'recharts';
 import { statsApi } from '../../api/resources.js';
 import { moyenneColor, APPRECIATIONS, appreciationLabel } from '../../utils/constants.js';
-import { exportToExcel } from '../../utils/export.js';
+import { exportToExcel, exportBilanAnnuelPDF } from '../../utils/export.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useAnnee } from '../../context/AnneeContext.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
@@ -103,6 +104,13 @@ export default function DashboardPage() {
     exportToExcel(rows, 'Enseignants', 'statistiques-enseignants-epcci');
   };
 
+  const handleExportPDF = () => {
+    exportBilanAnnuelPDF(
+      { annee: annee?.libelle, stats, classement, parMatiere, parEnseignant },
+      dayjs().format('DD/MM/YYYY HH:mm')
+    );
+  };
+
   const chartData = parEnseignant.slice(0, 10).map((e) => ({ nom: e.nom, moyenne: e.moyenne }));
   const axisColor = dark ? '#9a9ba8' : '#80808a';
   const gridColor = dark ? '#262832' : '#eee';
@@ -126,9 +134,14 @@ export default function DashboardPage() {
         title="Tableau de bord"
         subtitle={annee ? `Année académique ${annee.libelle}${annee.active ? ' (en cours)' : ''}` : "Vue d'ensemble de la qualité de l'enseignement"}
         actions={
-          <Button size="large" icon={<FileExcelOutlined />} onClick={handleExport} disabled={parEnseignant.length === 0} className="!rounded-full">
-            Exporter (Excel)
-          </Button>
+          <Space wrap>
+            <Button size="large" icon={<FilePdfOutlined />} onClick={handleExportPDF} disabled={!stats} className="!rounded-full">
+              Bilan annuel (PDF)
+            </Button>
+            <Button size="large" icon={<FileExcelOutlined />} onClick={handleExport} disabled={parEnseignant.length === 0} className="!rounded-full">
+              Exporter (Excel)
+            </Button>
+          </Space>
         }
       />
 

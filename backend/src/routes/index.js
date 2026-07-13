@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import userRoutes from './user.routes.js';
 import enseignantRoutes from './enseignant.routes.js';
 import matiereRoutes from './matiere.routes.js';
 import classeRoutes from './classe.routes.js';
@@ -18,6 +19,7 @@ router.get('/', (_req, res) =>
     version: '1.0.0',
     endpoints: [
       '/api/v1/auth',
+      '/api/v1/users',
       '/api/v1/enseignants',
       '/api/v1/matieres',
       '/api/v1/classes',
@@ -31,6 +33,7 @@ router.get('/', (_req, res) =>
 );
 
 router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
 router.use('/enseignants', enseignantRoutes);
 router.use('/matieres', matiereRoutes);
 router.use('/classes', classeRoutes);

@@ -8,6 +8,7 @@ export const campagneCreateSchema = z.object({
   matiere: objectId,
   classe: objectId,
   anneeAcademique: objectId.optional(),
+  accesParCode: z.boolean().optional(),
   criteres: z.array(objectId).min(1, 'Selectionnez au moins un critere'),
   dateEvaluation: z.coerce.date(),
   dateOuverture: z.coerce.date().optional(),

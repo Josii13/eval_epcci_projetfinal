@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Campagne } from '../models/Campagne.js';
 import { Classe } from '../models/Classe.js';
 import { AnneeAcademique } from '../models/AnneeAcademique.js';
@@ -5,6 +6,20 @@ import { asyncHandler, sendSuccess, AppError } from '../utils/apiResponse.js';
 import { logAction } from '../services/audit.service.js';
 import { env } from '../config/env.js';
 import { sendMail, buildLienEvaluationEmail } from '../utils/mailer.js';
+
+// Alphabet sans caracteres ambigus (pas de 0/O/1/I/L)
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const genererCode = (long = 6) => {
+  let c = '';
+  const bytes = crypto.randomBytes(long);
+  for (let i = 0; i < long; i += 1) c += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+  return c;
+};
+const genererCodesUniques = (n) => {
+  const set = new Set();
+  while (set.size < n) set.add(genererCode());
+  return Array.from(set).map((code) => ({ code, used: false }));
+};
 
 const POPULATE = [
   { path: 'enseignant', select: 'nom prenoms specialite' },
@@ -102,6 +117,12 @@ export const activer = asyncHandler(async (req, res) => {
   campagne.genererToken();
   campagne.statut = 'ACTIVE';
   campagne.dateOuverture = campagne.dateOuverture || new Date();
+
+  // Genere les codes individuels si l'acces par code est active
+  if (campagne.accesParCode) {
+    const nb = Math.max(campagne.nombreReponsesAttendues || 0, 1);
+    campagne.codes = genererCodesUniques(nb);
+  }
   await campagne.save();
 
   const lien = `${env.clientUrl}/evaluation/${campagne.token}`;
@@ -152,4 +173,27 @@ export const remove = asyncHandler(async (req, res) => {
   await campagne.deleteOne();
   await logAction({ user: req.user, action: 'DELETE', entite: 'Campagne', entiteId: req.params.id, ip: req.ip });
   return sendSuccess(res, { message: 'Campagne supprimee' });
+});
+
+/**
+ * GET /campagnes/:id/codes  (liste des codes individuels a distribuer)
+ */
+export const getCodes = asyncHandler(async (req, res) => {
+  const campagne = await Campagne.findById(req.params.id)
+    .select('+codes titre accesParCode')
+    .populate('matiere', 'code libelle')
+    .populate('classe', 'filiere niveau');
+  if (!campagne) throw new AppError('Campagne introuvable', 404);
+  if (!campagne.accesParCode) throw new AppError("Cette campagne n'utilise pas l'accès par code", 400);
+
+  const codes = (campagne.codes || []).map((c) => ({ code: c.code, used: c.used, usedAt: c.usedAt }));
+  return sendSuccess(res, {
+    data: {
+      matiere: campagne.matiere,
+      classe: campagne.classe,
+      total: codes.length,
+      utilises: codes.filter((c) => c.used).length,
+      codes,
+    },
+  });
 });

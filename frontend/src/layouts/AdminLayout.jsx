@@ -4,6 +4,7 @@ import {
   DashboardOutlined, TeamOutlined, BookOutlined, ApartmentOutlined,
   CheckSquareOutlined, ProfileOutlined, LogoutOutlined, UserOutlined, MenuOutlined,
   BellOutlined, DownOutlined, CalendarOutlined, AimOutlined, QuestionCircleOutlined,
+  UsergroupAddOutlined, SettingOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -50,6 +51,14 @@ export default function AdminLayout() {
         { key: '/admin/analytics', icon: <AimOutlined />, label: 'Analytics & décisions' },
       ],
     },
+    ...(isAdmin
+      ? [{
+          titre: 'Administration',
+          items: [
+            { key: '/admin/utilisateurs', icon: <UsergroupAddOutlined />, label: 'Utilisateurs' },
+          ],
+        }]
+      : []),
   ];
 
   const isActive = (key) =>
@@ -64,9 +73,11 @@ export default function AdminLayout() {
     items: [
       { key: 'role', label: roleLabel(user?.role), disabled: true },
       { type: 'divider' },
+      { key: 'profil', icon: <SettingOutlined />, label: 'Mon profil' },
       { key: 'logout', icon: <LogoutOutlined />, label: 'Déconnexion', danger: true },
     ],
     onClick: async ({ key }) => {
+      if (key === 'profil') navigate('/admin/profil');
       if (key === 'logout') {
         await logout();
         navigate('/login');

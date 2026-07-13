@@ -1,16 +1,43 @@
-import { useRef } from 'react';
-import { Modal, Input, Button, Typography, App, Space, Divider, Tooltip } from 'antd';
+import { useRef, useEffect, useState } from 'react';
+import { Modal, Input, Button, Typography, App, Space, Divider, Tooltip, Alert } from 'antd';
 import {
   CopyOutlined, WhatsAppOutlined, MailOutlined, MessageOutlined,
-  ShareAltOutlined, DownloadOutlined,
+  ShareAltOutlined, DownloadOutlined, KeyOutlined,
 } from '@ant-design/icons';
 import { QRCodeCanvas } from 'qrcode.react';
+import { campagnesApi } from '../../api/resources.js';
 
 const { Paragraph, Text } = Typography;
 
 export default function LienEvaluationModal({ open, onClose, lien, campagne }) {
   const { message } = App.useApp();
   const qrRef = useRef(null);
+  const [codesData, setCodesData] = useState(null);
+
+  useEffect(() => {
+    if (open && campagne?.accesParCode && campagne?._id) {
+      campagnesApi.codes(campagne._id)
+        .then((res) => setCodesData(res.data))
+        .catch(() => setCodesData(null));
+    } else {
+      setCodesData(null);
+    }
+  }, [open, campagne]);
+
+  const telechargerCodes = () => {
+    if (!codesData?.codes?.length) return;
+    const entete = `Codes d'evaluation - ${campagne?.matiere?.libelle || ''} (${campagne?.classe?.filiere || ''} ${campagne?.classe?.niveau || ''})\n` +
+      `Lien : ${lien}\nDistribuez un code par etudiant. Chaque code n'est valable qu'une seule fois.\n\n`;
+    const corps = codesData.codes.map((c, i) => `${String(i + 1).padStart(3, ' ')}.  ${c.code}${c.used ? '  (utilise)' : ''}`).join('\n');
+    const blob = new Blob([entete + corps], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `codes-${campagne?.matiere?.code || 'campagne'}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    message.success('Codes téléchargés');
+  };
 
   const enseignant = campagne?.enseignant
     ? `${campagne.enseignant.nom} ${campagne.enseignant.prenoms}`
@@ -84,6 +111,28 @@ export default function LienEvaluationModal({ open, onClose, lien, campagne }) {
         <Input value={lien} readOnly />
         <Button type="primary" icon={<CopyOutlined />} onClick={copier}>Copier</Button>
       </Space.Compact>
+
+      {campagne?.accesParCode && (
+        <Alert
+          className="!mt-3"
+          type="info"
+          showIcon
+          icon={<KeyOutlined />}
+          message="Accès par code individuel activé"
+          description={
+            <div>
+              <div className="mb-2">
+                {codesData
+                  ? <>Chaque étudiant doit saisir un code personnel après avoir ouvert le lien. <b>{codesData.utilises}/{codesData.total}</b> codes utilisés.</>
+                  : 'Chaque étudiant doit saisir un code personnel unique (1 code = 1 vote).'}
+              </div>
+              <Button size="small" icon={<DownloadOutlined />} onClick={telechargerCodes} disabled={!codesData?.codes?.length}>
+                Télécharger les codes (.txt)
+              </Button>
+            </div>
+          }
+        />
+      )}
 
       <Divider style={{ margin: '18px 0 12px' }}>Partager via</Divider>
       <Space wrap size={10} style={{ width: '100%', justifyContent: 'center' }}>

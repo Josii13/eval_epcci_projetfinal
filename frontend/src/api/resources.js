@@ -11,6 +11,11 @@ const crud = (base) => ({
   remove: (id) => client.delete(`${base}/${id}`).then((r) => r.data),
 });
 
+export const usersApi = {
+  ...crud('/users'),
+  resetPassword: (id, payload) => client.patch(`/users/${id}/password`, payload).then((r) => r.data),
+};
+
 export const enseignantsApi = crud('/enseignants');
 export const matieresApi = crud('/matieres');
 export const classesApi = crud('/classes');
@@ -21,6 +26,7 @@ export const campagnesApi = {
   ...crud('/campagnes'),
   activer: (id, payload) => client.patch(`/campagnes/${id}/activer`, payload).then((r) => r.data),
   cloturer: (id) => client.patch(`/campagnes/${id}/cloturer`).then((r) => r.data),
+  codes: (id) => client.get(`/campagnes/${id}/codes`).then((r) => r.data),
 };
 
 export const statsApi = {

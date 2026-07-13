@@ -19,6 +19,20 @@ const campagneSchema = new mongoose.Schema(
     statut: { type: String, enum: STATUTS_CAMPAGNE, default: 'BROUILLON' },
     token: { type: String, unique: true, sparse: true },
 
+    // Anti-fraude (opt-in) : chaque etudiant recoit un code individuel a usage unique.
+    accesParCode: { type: Boolean, default: false },
+    codes: {
+      type: [
+        {
+          code: { type: String },
+          used: { type: Boolean, default: false },
+          usedAt: { type: Date },
+        },
+      ],
+      select: false, // jamais renvoye par defaut (ni au public ni dans les listes)
+      default: undefined,
+    },
+
     nombreReponsesAttendues: { type: Number, default: 0 },
     nombreReponses: { type: Number, default: 0 },
 
