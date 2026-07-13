@@ -28,8 +28,15 @@ export const createCrudController = (Model, options = {}) => {
 
     const filter = {};
 
-    // Filtre "actif" : par defaut on montre tout, ?actif=true pour filtrer
-    if (req.query.actif !== undefined) filter.actif = req.query.actif === 'true';
+    // Filtre "actif" :
+    //  - ?actif=true / ?actif=false  -> filtre explicite
+    //  - sinon  -> on masque les enregistrements supprimes (soft delete = actif:false).
+    //    `$ne: false` conserve aussi les modeles sans champ `actif` (ex. annees).
+    if (req.query.actif !== undefined) {
+      filter.actif = req.query.actif === 'true';
+    } else {
+      filter.actif = { $ne: false };
+    }
 
     // Filtres exacts
     filterFields.forEach((f) => {
